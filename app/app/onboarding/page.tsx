@@ -9,6 +9,7 @@ import { PreviewStep } from "@/components/onBoarding/PreviewStep";
 import { ActivateStep } from "@/components/onBoarding/ActivateStep";
 import { useUser } from "@/contexts/UserContext";
 import { trackPixelEvent } from "@/lib/pixel";
+import { IS_FULLY_FREE } from "@/lib/features";
 
 type Step = "username" | "signup" | "connect" | "preview" | "activate";
 
@@ -60,12 +61,22 @@ function OnboardingContent() {
         sessionStorage.setItem("cr_fired", "1");
         trackPixelEvent("CompleteRegistration");
       }
+      if (IS_FULLY_FREE) {
+        refresh();
+        router.replace("/app/dashboard");
+        return;
+      }
       setStep("activate");
       router.replace("/app/onboarding?step=activate");
       return;
     }
 
     const stepParam = searchParams.get("step");
+    // Plan selection step doesn't exist while the app is fully free
+    if (IS_FULLY_FREE && stepParam === "activate") {
+      router.replace("/app/dashboard");
+      return;
+    }
     if (stepParam === "connect") {
       setStep("connect");
     } else if (stepParam === "preview") {
@@ -106,12 +117,17 @@ function OnboardingContent() {
       {step === "preview" && (
         <PreviewStep
           onNext={() => {
+            if (IS_FULLY_FREE) {
+              refresh();
+              router.push("/app/dashboard");
+              return;
+            }
             setStep("activate");
             router.replace("/app/onboarding?step=activate");
           }}
         />
       )}
-      {step === "activate" && (
+      {step === "activate" && !IS_FULLY_FREE && (
         <ActivateStep onNext={() => { refresh(); router.push("/app/dashboard"); }} onSkip={() => router.push("/app/dashboard")} />
       )}
     </div>

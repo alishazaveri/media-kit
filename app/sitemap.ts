@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
-import { getAllUsers } from "@/db/user.db";
+import { getUsernamesByIds } from "@/db/user.db";
+import { getPublishedProfiles } from "@/db/user_data.db";
+import { getUserIdsWithPlatform } from "@/db/social_channel.db";
 
 export const revalidate = 86400; // regenerate once per day
 
@@ -13,15 +15,29 @@ const STATIC: MetadataRoute.Sitemap = [
   { url: `${BASE}/o/terms`,      changeFrequency: "yearly",  priority: 0.3 },
 ];
 
+/**
+ * Only profiles that render as a real, indexable page are listed:
+ * the user has published at least once AND has Instagram connected.
+ * Unpublished / disconnected profiles are noindex or a placeholder page.
+ */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const users = await getAllUsers();
+  const [published, connectedIds] = await Promise.all([
+    getPublishedProfiles(),
+    getUserIdsWithPlatform("instagram"),
+  ]);
 
-  const profileUrls: MetadataRoute.Sitemap = (users as {
-    username: string;
-    updatedAt?: Date;
-  }[]).map(user => ({
+  const connected = new Set(connectedIds.map(String));
+  const publishedAt = new Map<string, Date | undefined>();
+  for (const p of published) {
+    const id = String(p.user_id);
+    if (connected.has(id)) publishedAt.set(id, p.updated_at);
+  }
+
+  const users = await getUsernamesByIds([...publishedAt.keys()]);
+
+  const profileUrls: MetadataRoute.Sitemap = users.map((user) => ({
     url: `${BASE}/${user.username}`,
-    lastModified: user.updatedAt ?? new Date(),
+    lastModified: publishedAt.get(String(user._id)) ?? user.updatedAt ?? new Date(),
     changeFrequency: "weekly" as const,
     priority: 0.8,
   }));

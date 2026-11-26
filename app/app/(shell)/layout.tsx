@@ -9,11 +9,12 @@ import { DashboardSidebar, NAV_ITEMS } from "@/components/dashboard/DashboardSid
 import { useUser } from "@/contexts/UserContext";
 import { Banner } from "@/components/ui/Banner";
 import { PricingCards } from "@/components/PricingCards";
+import { IS_FULLY_FREE } from "@/lib/features";
 
 function AppBanner() {
   const { subscription, hasScheduledSubscription, trialEndsAt, loading } = useUser();
 
-  if (loading) return null;
+  if (loading || IS_FULLY_FREE) return null;
 
   const now = new Date();
 
@@ -121,7 +122,7 @@ export default function ShellLayout({ children }: { children: React.ReactNode })
       sidebarCollapsed,
       setSidebarCollapsed,
       onLogout: handleLogout,
-      openActivateModal: () => setActivateModalOpen(true),
+      openActivateModal: () => { if (!IS_FULLY_FREE) setActivateModalOpen(true); },
     }}>
       <div className="h-[100dvh] flex overflow-hidden bg-[#FAF7F2]">
         <DashboardSidebar collapsed={sidebarCollapsed} onLogout={handleLogout} />
