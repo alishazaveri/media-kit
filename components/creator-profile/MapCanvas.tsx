@@ -7,6 +7,10 @@ import {
   Marker,
 } from "@vnedyalk0v/react19-simple-maps";
 import type { Coordinates } from "@vnedyalk0v/react19-simple-maps";
+import type { ComponentProps } from "react";
+
+// Derived from the library so it stays correct across versions (2.0.12 tightened this type)
+type GeographyInput = ComponentProps<typeof Geographies>["geography"];
 
 type CityMarker = {
   rank: number;
@@ -59,7 +63,7 @@ export function MapCanvas({
         style={{ width: "100%", height: "100%" }}
       >
         <Geographies
-          geography={geoData ?? { type: "FeatureCollection", features: [] }}
+          geography={(geoData ?? { type: "FeatureCollection", features: [] }) as GeographyInput}
         >
           {({ geographies }) =>
             geographies.map((geo) => {
