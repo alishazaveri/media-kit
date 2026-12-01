@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import Nav from "@/components/website/Nav";
 import Footer from "@/components/website/Footer";
 import { getPlans, type BillingFrequency } from "@/lib/plans";
 import { useLocale } from "@/contexts/LocaleContext";
+import { IS_FULLY_FREE } from "@/lib/features";
 
 const FAQS = [
   {
@@ -25,7 +27,112 @@ const FAQS = [
   },
 ];
 
+const FREE_FAQS = [
+  {
+    q: "Is Kloot really free?",
+    a: "Yes. Every feature, including all themes, dark mode and the work with me button, is free for every creator.",
+  },
+  {
+    q: "Do I need a credit card?",
+    a: "No. Sign up with your email, connect Instagram and your media kit is live. No payment details needed.",
+  },
+];
+
+function CheckIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
+      <path d="M3 8L6.5 11.5L13 5" stroke="#ff7350" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** Shown while IS_FULLY_FREE is on. The paid pricing page below stays intact. */
+function FreePricingPage() {
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const { country } = useLocale();
+  const allPlans = getPlans(country);
+  // Every feature from every plan, minus the "Everything in free" line
+  const features = Array.from(
+    new Set(allPlans.flatMap((p) => p.features).filter((f) => !/^everything in/i.test(f))),
+  ).filter((f) => !/^1 theme/i.test(f));
+
+  return (
+    <div className="min-h-screen bg-[#FAF8F5]">
+      <Nav />
+
+      <main className="pt-32 pb-20 px-4">
+        <div className="max-w-2xl mx-auto text-center mb-12">
+          <h1 className="text-4xl sm:text-5xl font-black text-gray-900 mb-4">
+            Kloot is free
+          </h1>
+          <p className="text-gray-500 text-lg">
+            Every feature, for every creator. No credit card, no catch.
+          </p>
+        </div>
+
+        <div className="max-w-md mx-auto bg-white rounded-3xl border border-gray-200 p-8 flex flex-col gap-6 shadow-sm">
+          <div>
+            <h2 className="text-lg font-bold text-gray-900 mb-1">Everything included</h2>
+            <p className="text-sm text-gray-400">All features unlocked from day one.</p>
+          </div>
+          <div>
+            <span className="text-5xl font-black text-gray-900">Free</span>
+            <p className="text-sm text-gray-400 mt-1">No credit card required</p>
+          </div>
+          <ul className="space-y-3">
+            {features.map((f) => (
+              <li key={f} className="flex items-center gap-3 text-sm text-gray-700">
+                <CheckIcon />
+                {f}
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/app/onboarding"
+            className="block w-full bg-primary hover:bg-primary-hover text-white text-sm font-semibold text-center py-3 rounded-xl transition-colors"
+          >
+            Get started free
+          </Link>
+        </div>
+
+        <div className="max-w-2xl mx-auto mt-20">
+          <h2 className="text-2xl font-black text-gray-900 text-center mb-8">
+            Frequently asked questions
+          </h2>
+          <div className="flex flex-col divide-y divide-gray-100">
+            {FREE_FAQS.map((faq, i) => (
+              <div key={i} className="py-4">
+                <button
+                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                  className="w-full flex items-center justify-between gap-4 text-left cursor-pointer"
+                >
+                  <span className="text-sm font-semibold text-gray-900">{faq.q}</span>
+                  <svg
+                    width="16" height="16" viewBox="0 0 16 16" fill="none"
+                    className={`shrink-0 text-gray-400 transition-transform duration-200 ${openFaq === i ? "rotate-180" : ""}`}
+                  >
+                    <path d="M3 6L8 11L13 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+                {openFaq === i && (
+                  <p className="mt-3 text-sm text-gray-500 leading-relaxed">{faq.a}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
+
 export default function PricingPage() {
+  return IS_FULLY_FREE ? <FreePricingPage /> : <PaidPricingPage />;
+}
+
+function PaidPricingPage() {
   const [billing, setBilling] = useState<BillingFrequency>("yearly");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const { country } = useLocale();

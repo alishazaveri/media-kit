@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { IS_FULLY_FREE } from "@/lib/features";
 
 function CustomizeIcon({ active }: { active: boolean }) {
   return (
@@ -73,9 +74,8 @@ export const NAV_ITEMS = [
     href: "/app/dashboard",
   },
   { id: "account", label: "Account", Icon: AccountIcon, href: "/app/account" },
-  // Uncomment later
   { id: "plan", label: "Plan & billing", Icon: BillingIcon, href: "/app/plan" },
-];
+].filter((item) => !(IS_FULLY_FREE && item.id === "plan"));
 
 interface Props {
   onLogout: () => void;

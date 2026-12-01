@@ -10,6 +10,8 @@ import { getSubscriptionsByUserId } from "@/db/subscription.db";
 import { getThemeByIdentifier } from "@/constants/themes";
 import { CreatorProfile } from "@/components/CreatorProfile";
 import isLinkActive from "@/lib/isLinkActive";
+import { IS_FULLY_FREE, SHOW_KLOOT_BADGE } from "@/lib/features";
+import { hasPaidAccess, hasProAccess } from "@/lib/plan-access";
 
 function fmtFollowers(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
@@ -121,12 +123,13 @@ export default async function PublishedProfilePage(props: {
     getSubscriptionsByUserId(userId),
   ]);
 
-  const now = new Date();
   const trialEndsAt = (user as any).trial_ends_at ?? null;
-  const activeSub = (subs as any[]).find(
-    (s) => s.current_period_end && new Date(s.current_period_end) > now
-  ) ?? null;
-  const isPaidPlan = !!activeSub || !!(trialEndsAt && new Date(trialEndsAt) > now);
+  // isPaidPlan = gets Pro features (always true while IS_FULLY_FREE)
+  const subList = subs as { current_period_end?: Date | null }[];
+  const isPaidPlan = hasProAccess(trialEndsAt, subList);
+  // Badge follows the real plan when the app isn't fully free
+  const showKlootBadge =
+    SHOW_KLOOT_BADGE && (IS_FULLY_FREE || !hasPaidAccess(trialEndsAt, subList));
 
   const themeIdentifier = (customization as any)?.theme_identifier;
   const savedTheme = themeIdentifier ? getThemeByIdentifier(themeIdentifier) : undefined;
@@ -233,7 +236,7 @@ export default async function PublishedProfilePage(props: {
         receiptsVisible={published.receipts_visible !== false}
         isPaidPlan={isPaidPlan}
       />
-      {!isPaidPlan && (
+      {showKlootBadge && (
         <a
           href="https://kloot.io"
           target="_blank"

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { IS_FULLY_FREE } from "@/lib/features";
 
 export const metadata: Metadata = {
   title: "About — Kloot",
@@ -78,7 +79,7 @@ export default function AboutPage() {
               "Audience insights — demographics, reach, engagement rate",
               "Customizable collaboration packages with your rates",
               "7 beautiful themes to match your personal brand",
-              "One simple subscription, cancel anytime",
+              IS_FULLY_FREE ? "Completely free, every feature included" : "One simple subscription, cancel anytime",
             ].map((item) => (
               <li key={item} className="flex items-start gap-3 text-sm text-gray-500 leading-relaxed">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0 mt-0.5">

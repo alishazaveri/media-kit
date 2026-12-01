@@ -3,6 +3,7 @@ import type { Subscriptions } from "razorpay/dist/types/subscriptions";
 import { NextRequest, NextResponse } from "next/server";
 import { createSubscriptionRecord } from "@/db/subscription.db";
 import { findPlanByGatewayPlanId } from "@/lib/plans";
+import { IS_FULLY_FREE } from "@/lib/features";
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID as string,
@@ -10,6 +11,12 @@ const razorpay = new Razorpay({
 });
 
 export async function POST(req: NextRequest) {
+  // No new checkouts while the app is fully free. Webhooks and verify stay live
+  // so existing subscriptions keep processing correctly.
+  if (IS_FULLY_FREE) {
+    return NextResponse.json({ error: "Kloot is currently free. No subscription needed." }, { status: 403 });
+  }
+
   try {
     const body = await req.json();
     const { plan_id, user_id, start_at } = body || {};

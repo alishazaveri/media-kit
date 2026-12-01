@@ -3,6 +3,7 @@ import { getUserById } from "@/db/user.db";
 import { getSubscriptionsByUserId } from "@/db/subscription.db";
 import type { ISubscription } from "@/db/models/subscription";
 import isLinkActive from "@/lib/isLinkActive";
+import { hasProAccess } from "@/lib/plan-access";
 import { NextResponse } from "next/server";
 
 type LeanSub = Pick<ISubscription, "plan_id" | "status" | "current_period_end" | "cancel_at_cycle_end" | "razorpay_subscription_id" | "subscription_start_at">;
@@ -50,9 +51,7 @@ export async function GET() {
     const hasScheduledSubscription = !!scheduledSub || !!pendingScheduledSub;
 
     const trialEndsAt = user?.trial_ends_at instanceof Date ? user.trial_ends_at : null;
-    const isFreePlan =
-      !activeSub &&
-      !(trialEndsAt && trialEndsAt > now);
+    const isFreePlan = !hasProAccess(trialEndsAt, subList, now);
 
     return NextResponse.json({
       userId: session.userId,
