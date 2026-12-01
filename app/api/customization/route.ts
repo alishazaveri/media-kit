@@ -3,6 +3,8 @@ import { getCustomization, upsertCustomization } from "@/db/customization.db";
 import { getSubscriptionsByUserId } from "@/db/subscription.db";
 import { getUserById } from "@/db/user.db";
 import { getThemeByIdentifier } from "@/constants/themes";
+import { IS_FULLY_FREE } from "@/lib/features";
+import { hasProAccess } from "@/lib/plan-access";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET() {
@@ -30,19 +32,12 @@ export async function PATCH(req: NextRequest) {
     if (!theme_identifier) return NextResponse.json({ error: "theme_identifier is required" }, { status: 400 });
 
     const theme = getThemeByIdentifier(theme_identifier);
-    if (theme?.is_premium) {
-      const now = new Date();
+    if (theme?.is_premium && !IS_FULLY_FREE) {
       const [subs, user] = await Promise.all([
         getSubscriptionsByUserId(session.userId),
         getUserById(session.userId),
       ]);
-      const activeSub = (subs as any[]).find(
-        (s) => s.current_period_end && new Date(s.current_period_end) > now
-      );
-      const rawTrial = (user as any)?.trial_ends_at;
-      const trialEndsAt = rawTrial ? new Date(rawTrial) : null;
-      const isFreePlan = !activeSub && !(trialEndsAt && trialEndsAt > now);
-      if (isFreePlan) {
+      if (!hasProAccess((user as any)?.trial_ends_at, subs as any[])) {
         return NextResponse.json({ error: "Premium themes require a paid plan" }, { status: 403 });
       }
     }

@@ -6,6 +6,15 @@ export async function getUserData(userId: string, platform: string) {
   return UserData.findOne({ user_id: userId, platform }).lean();
 }
 
+/** Profile records that have been published at least once (published_data is non-empty). */
+export async function getPublishedProfiles() {
+  await connectDB();
+  return UserData.find(
+    { platform: "profile", published_data: { $exists: true, $ne: {} } },
+    { user_id: 1, updated_at: 1 },
+  ).lean() as Promise<{ user_id: unknown; updated_at?: Date }[]>;
+}
+
 export async function mergeDraftData(
   userId: string,
   platform: string,

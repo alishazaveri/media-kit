@@ -9,9 +9,9 @@ export default function Nav() {
   const router = useRouter();
 
   const links = [
-    { label: "Steps", href: "#steps" },
-    { label: "Analytics", href: "#analytics" },
-    { label: "Features", href: "#features" },
+    { label: "Steps", href: "/#steps" },
+    { label: "Analytics", href: "/#analytics" },
+    { label: "Features", href: "/#features" },
     { label: "Pricing", href: "/o/pricing" },
   ];
 

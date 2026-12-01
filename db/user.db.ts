@@ -45,6 +45,13 @@ export async function getUserByUsername(username: string) {
   return User.findOne({ username: { $regex: `^${username.trim()}$`, $options: "i" } }).lean();
 }
 
+export async function getUsernamesByIds(ids: string[]) {
+  await connectDB();
+  return User.find({ _id: { $in: ids } }, { username: 1, updatedAt: 1 }).lean() as Promise<
+    { _id: Types.ObjectId; username: string; updatedAt?: Date }[]
+  >;
+}
+
 export async function getAllUsers() {
   await connectDB();
   return User.find().lean();

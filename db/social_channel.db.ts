@@ -8,6 +8,12 @@ type ChannelUpsertInput = {
   media_count?: number;
 };
 
+/** User ids that have a channel connected for the given platform. */
+export async function getUserIdsWithPlatform(platform: string) {
+  await connectDB();
+  return SocialChannel.distinct("user_id", { platform });
+}
+
 export async function upsertSocialChannel(
   userId: string,
   platform: string,

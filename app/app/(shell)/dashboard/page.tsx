@@ -16,6 +16,7 @@ import { useDashboard } from "@/components/dashboard/DashboardContext";
 import { useUser } from "@/contexts/UserContext";
 import { Toast } from "@/components/ui/Toast";
 import { ReferralModal } from "@/components/dashboard/ReferralModal";
+import { IS_FULLY_FREE } from "@/lib/features";
 import { getDefaultPackages } from "@/lib/default-packages";
 
 export default function DashboardPage() {
@@ -355,7 +356,8 @@ export default function DashboardPage() {
       setProfilePicChanged(false);
       setPublishedThemeIdentifier(draftThemeIdentifier);
       setPublishedDarkMode(draftDarkMode);
-      if (isFreePlan && !trialEndsAt) {
+      // Referral reward is Pro time, so the modal is meaningless while the app is fully free
+      if (!IS_FULLY_FREE && isFreePlan && !trialEndsAt) {
         setShowReferralModal(true);
       }
     } catch {
